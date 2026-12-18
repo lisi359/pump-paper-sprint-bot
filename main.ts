@@ -195,15 +195,19 @@ function decide(now: number): object[] {
         && f.high > 0 && c.price >= 0.93 * f.high
         && f.firstPrice > 0 && c.price >= 1.03 * f.firstPrice;
       let dip = false;
-      if (!momentum && c.realQuote >= 15) {
+      if (!momentum && c.realQuote >= 12) {
         let high = 0;
-        for (const t of c.trades) if (t.slot >= now - HIGH_WINDOW && t.price > high) high = t.price;
+        let low = Infinity;
+        for (const t of c.trades) {
+          if (t.slot >= now - HIGH_WINDOW && t.price > high) high = t.price;
+          if (t.slot >= now - 300 && t.price < low) low = t.price;
+        }
         const last = c.trades[c.trades.length - 1];
         if (high > 0 && last && last.buy && now - last.slot <= 30) {
           const dd = 1 - c.price / high;
           const recent = c.trades.slice(-6);
           const netRecent = recent.reduce((a, t) => a + (t.buy ? t.sol : -t.sol), 0);
-          dip = dd >= 0.32 && dd <= 0.5 && netRecent >= 0;
+          dip = dd >= 0.32 && dd <= 0.5 && netRecent >= 0 && low !== Infinity && c.price >= 1.08 * low && f.net > 0;
         }
       }
       if (false && momentum) candidates.push({ mint, score: f.net });
