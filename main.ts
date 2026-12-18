@@ -207,7 +207,7 @@ function decide(now: number): object[] {
         }
       }
       if (momentum) candidates.push({ mint, score: f.net });
-      else if (false) candidates.push({ mint, score: 0.5 });
+      else if (dip) candidates.push({ mint, score: 0.5 });
     }
     candidates.sort((a, b) => b.score - a.score || (a.mint < b.mint ? -1 : 1));
     for (const cand of candidates) {
