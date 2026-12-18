@@ -33,10 +33,10 @@ const ADD_SOL = 0.1;
 const MAX_POSITION_SOL = 0.35;
 const MAX_EXPOSURE_SOL = 2;
 const MIN_BUY_SOL = 0.03;
-const STOP_LOSS = 0.12;
+const STOP_LOSS = 0.1;
 const TRAIL = 0.2;
-const TAKE_PROFIT = 0.6;
-const MAX_HOLD_SLOTS = 900;
+const TAKE_PROFIT = 0.25;
+const MAX_HOLD_SLOTS = 600;
 const COOLDOWN_SLOTS = 600;
 const PROBE_SOL = 0.02;
 const TARGET_ROUND_TRIPS = 26;
@@ -203,10 +203,10 @@ function decide(now: number): object[] {
           const dd = 1 - c.price / high;
           const recent = c.trades.slice(-6);
           const netRecent = recent.reduce((a, t) => a + (t.buy ? t.sol : -t.sol), 0);
-          dip = dd >= 0.3 && dd <= 0.45 && netRecent >= 0;
+          dip = dd >= 0.32 && dd <= 0.5 && netRecent >= 0;
         }
       }
-      if (momentum) candidates.push({ mint, score: f.net });
+      if (false && momentum) candidates.push({ mint, score: f.net });
       else if (dip) candidates.push({ mint, score: 0.5 });
     }
     candidates.sort((a, b) => b.score - a.score || (a.mint < b.mint ? -1 : 1));
