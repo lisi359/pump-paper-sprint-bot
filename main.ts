@@ -206,7 +206,7 @@ function decide(now: number): object[] {
           dip = dd >= 0.3 && dd <= 0.45 && netRecent >= 0;
         }
       }
-      if (momentum) candidates.push({ mint, score: f.net });
+      if (false) candidates.push({ mint, score: f.net });
       else if (dip) candidates.push({ mint, score: 0.5 });
     }
     candidates.sort((a, b) => b.score - a.score || (a.mint < b.mint ? -1 : 1));
