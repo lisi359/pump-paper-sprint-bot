@@ -1,17 +1,16 @@
 // Deterministic Pump.fun paper-trading bot (agent-fun/replay/v2).
 //
-// Two entry setups on mature bonding curves (age >= 400 slots, so the
-// bundled-launch dump window has passed):
-//   momentum - accelerating net SOL inflow over the last 45 slots from at
-//     least 5 distinct buyers, price near its window high and up on the
-//     window, no single buyer dominating the flow;
-//   dip - price 25-45% below its ~2500-slot high on a curve still holding
-//     >= 8 SOL of real reserve, with buyers stepping back in.
-// Positions start small (0.15 SOL, always within the 1%-of-real-reserve
-// order cap) and pyramid into strength up to 0.6 SOL. Exits: -18% stop,
-// trailing stop from the peak liquidation value, half off at +60%, creator
-// sell, heavy net outflow, or a time limit. At most 5 open positions and
-// 3 SOL total exposure out of the 10 SOL paper bankroll.
+// One entry setup on mature bonding curves (age >= 800 slots, so the
+// bundled-launch dump window has passed): mean reversion after a sharp dip.
+// A curve still holding >= 15 SOL of real reserve whose price sits 32-50%
+// below its ~2500-slot high, with the most recent trade a buy and net flow
+// over the last 6 trades non-negative, is bought for 0.1 SOL (always within
+// the 1%-of-real-reserve order cap). Momentum chasing was tested on the dev
+// window and removed: it bought exit liquidity and lost heavily.
+// Exits: +20% take-profit (whole position), -10% stop, trailing stop from
+// the peak liquidation value, creator sell, heavy net outflow, or a
+// 600-slot time limit. At most 5 open positions and 2 SOL total exposure
+// out of the 10 SOL paper bankroll.
 //
 // Guardrail pacing: the run needs round trips of >= 0.01 SOL on >= 20
 // coins. If completed plus open round trips lag the pace a 6-hour window
