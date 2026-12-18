@@ -25,18 +25,18 @@ import { createInterface } from 'node:readline';
 
 const LAMPORTS = 1e9;
 const CURVE_FEE = 0.0125; // protocol + creator, approx
-const MIN_AGE = 400;
+const MIN_AGE = 800;
 const FLOW_WINDOW = 45;
 const HIGH_WINDOW = 2500;
-const INITIAL_SOL = 0.15;
-const ADD_SOL = 0.15;
-const MAX_POSITION_SOL = 0.6;
-const MAX_EXPOSURE_SOL = 3;
+const INITIAL_SOL = 0.1;
+const ADD_SOL = 0.1;
+const MAX_POSITION_SOL = 0.35;
+const MAX_EXPOSURE_SOL = 2;
 const MIN_BUY_SOL = 0.03;
-const STOP_LOSS = 0.18;
-const TRAIL = 0.28;
+const STOP_LOSS = 0.12;
+const TRAIL = 0.2;
 const TAKE_PROFIT = 0.6;
-const MAX_HOLD_SLOTS = 1800;
+const MAX_HOLD_SLOTS = 900;
 const COOLDOWN_SLOTS = 600;
 const PROBE_SOL = 0.02;
 const TARGET_ROUND_TRIPS = 26;
@@ -165,7 +165,7 @@ function decide(now: number): object[] {
     }
     // ---- pyramid into strength
     if (!h.probe && h.invested < MAX_POSITION_SOL && now - h.lastBuySlot >= 20
-        && c.price >= h.lastBuyPrice && flow(c, now, FLOW_WINDOW).net > 0
+        && c.price >= h.lastBuyPrice * 1.1 && flow(c, now, FLOW_WINDOW).net > 0
         && exposureSol() < MAX_EXPOSURE_SOL) {
       const capSol = (c.realQuote * caps.max_order_bps_of_real_reserve) / 10000;
       const amount = Math.min(ADD_SOL, MAX_POSITION_SOL - h.invested, capSol, freeCashSol() - 0.001);
@@ -188,14 +188,14 @@ function decide(now: number): object[] {
       if (c.complete || held.has(mint) || pendingMints.has(mint)) continue;
       if (c.created === null || now - c.created < MIN_AGE) continue;
       if (now - c.lastExitSlot < COOLDOWN_SLOTS || c.entries >= 2) continue;
-      if (c.realQuote < 3 || c.realQuote > 70 || c.price === 0) continue;
+      if (c.realQuote < 5 || c.realQuote > 50 || c.price === 0) continue;
       if (c.creatorSoldAt >= 0 && now - c.creatorSoldAt < COOLDOWN_SLOTS) continue;
       const f = flow(c, now, FLOW_WINDOW);
-      const momentum = f.net >= 0.8 && f.buys >= 4 && f.buyers >= 5 && f.maxShare <= 0.6
+      const momentum = f.net >= 2 && f.buys >= 6 && f.buyers >= 8 && f.maxShare <= 0.6
         && f.high > 0 && c.price >= 0.93 * f.high
         && f.firstPrice > 0 && c.price >= 1.03 * f.firstPrice;
       let dip = false;
-      if (!momentum && c.realQuote >= 8) {
+      if (!momentum && c.realQuote >= 15) {
         let high = 0;
         for (const t of c.trades) if (t.slot >= now - HIGH_WINDOW && t.price > high) high = t.price;
         const last = c.trades[c.trades.length - 1];
@@ -203,7 +203,7 @@ function decide(now: number): object[] {
           const dd = 1 - c.price / high;
           const recent = c.trades.slice(-6);
           const netRecent = recent.reduce((a, t) => a + (t.buy ? t.sol : -t.sol), 0);
-          dip = dd >= 0.25 && dd <= 0.45 && netRecent >= 0;
+          dip = dd >= 0.3 && dd <= 0.45 && netRecent >= 0;
         }
       }
       if (momentum) candidates.push({ mint, score: f.net });
