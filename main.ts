@@ -30,12 +30,12 @@ const FLOW_WINDOW = 45;
 const HIGH_WINDOW = 2500;
 const INITIAL_SOL = 0.1;
 const ADD_SOL = 0.1;
-const MAX_POSITION_SOL = 0.35;
+const MAX_POSITION_SOL = 0.1;
 const MAX_EXPOSURE_SOL = 2;
 const MIN_BUY_SOL = 0.03;
 const STOP_LOSS = 0.1;
 const TRAIL = 0.2;
-const TAKE_PROFIT = 0.25;
+const TAKE_PROFIT = 0.2;
 const MAX_HOLD_SLOTS = 600;
 const COOLDOWN_SLOTS = 600;
 const PROBE_SOL = 0.02;
@@ -156,7 +156,7 @@ function decide(now: number): object[] {
     }
     if (!h.tookProfit && cost > 0 && value >= cost * (1 + TAKE_PROFIT)) {
       h.tookProfit = true;
-      const half = p.tokens / 2n;
+      const half = p.tokens;
       if (half > 0n) {
         push({ side: 'sell', client_id: `o${++orderSeq}`, mint, token_amount: half.toString(), max_slippage_bps: 10000 });
         pending.set(`o${orderSeq}`, { side: 'sell', mint, amount: half });
